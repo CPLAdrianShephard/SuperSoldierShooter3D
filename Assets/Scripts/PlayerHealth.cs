@@ -1,0 +1,33 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class PlayerHealth : MonoBehaviour
+{
+    [SerializeField] private float MaxHealth = 100f;
+    [SerializeField] private float RestartDelay = 1.0f;
+    private float CurrentHealth;
+    private bool IsDead;
+    private void Awake()
+    {
+        CurrentHealth = MaxHealth;
+    }
+    public void TakeDamage(float amount)
+    {
+        if (IsDead)
+        {
+            return;
+        }
+        CurrentHealth -= amount;
+        if (CurrentHealth <= 0f)
+        {
+            CurrentHealth = 0f;
+            IsDead = true;
+            Time.timeScale = 1f;
+            Invoke(nameof(RestartScene), RestartDelay);
+        }
+    }
+    private void RestartScene()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
