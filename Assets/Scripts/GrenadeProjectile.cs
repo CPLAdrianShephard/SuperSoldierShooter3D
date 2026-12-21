@@ -55,7 +55,8 @@ public class GrenadeProjectile : MonoBehaviour
         Collider[] hits = Physics.OverlapSphere(transform.position, ExplosionRadius, DamageMask);
         foreach (Collider hit in hits)
         {
-            if (hit.TryGetComponent(out Health health))
+            Health health = hit.GetComponentInParent<Health>();
+            if (health != null)
             {
                 Vector3 dir = (hit.transform.position - transform.position).normalized;
                 health.TakeDamage(ExplosionDamage, hit.transform.position, dir);

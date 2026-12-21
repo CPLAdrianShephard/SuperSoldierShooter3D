@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -111,7 +112,6 @@ public class HitscanWeapon : MonoBehaviour
         if (hitAnyEnemy)
         {
             PlayVariedSound(HitClip, 0.98f, 1.15f);
-            Debug.Log("HitMarker triggered!");
             HitMarkerTimer = 0.14f;
         }
 

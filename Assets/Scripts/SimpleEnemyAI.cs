@@ -22,6 +22,7 @@ public class SimpleEnemyAI : MonoBehaviour
     private float CooldownTimer;
     private bool IsPreparingShot;
     private Color BaseTelegraphColor;
+    private Vector3 LastAimPoint;
     private void Awake()
     {
         Agent = GetComponent<NavMeshAgent>();
@@ -101,7 +102,6 @@ public class SimpleEnemyAI : MonoBehaviour
     private IEnumerator TelegraphAndShoot()
     {
         IsPreparingShot = true;
-
         if (TelegraphRenderer != null)
         {
             TelegraphRenderer.material.color = TelegraphColor;
@@ -115,26 +115,42 @@ public class SimpleEnemyAI : MonoBehaviour
         {
             ShootProjectile();
         }
-
         CooldownTimer = FireCooldown;
         IsPreparingShot = false;
     }
     private void ShootProjectile()
     {
-        if (ProjectilePool == null || FirePoint == null)
+        if (ProjectilePool == null || FirePoint == null || PlayerTarget == null)
         {
             return;
         }
-        Vector3 aimPoint = PlayerTarget.position + Vector3.up * 1.2f;
+        Vector3 aimPoint = GetPlayerAimPoint();
+        LastAimPoint = aimPoint;
         Vector3 baseDirection = (aimPoint - FirePoint.position).normalized;
-
         Quaternion spread = Quaternion.Euler(
             Random.Range(-SpreadAngle, SpreadAngle),
             Random.Range(-SpreadAngle, SpreadAngle),
             0f
         );
         Vector3 finalDirection = (spread * baseDirection).normalized;
+        Debug.DrawLine(FirePoint.position, aimPoint, Color.red, 1.5f);
         EnemyProjectile projectile = ProjectilePool.Get();
         projectile.Launch(FirePoint.position, finalDirection);
+    }
+    public void ApplyWaveScaling(float speedMultiplier, float cooldownMultiplier)
+    {
+        if (Agent != null)
+        {
+            Agent.speed *= speedMultiplier;
+        }
+        FireCooldown = Mathf.Max(0.9f, FireCooldown * cooldownMultiplier);
+    }
+    private Vector3 GetPlayerAimPoint()
+    {
+        if (PlayerTarget.TryGetComponent(out CharacterController controller))
+        {
+            return controller.bounds.center;
+        }
+        return PlayerTarget.position + Vector3.up * 1.0f;
     }
 }

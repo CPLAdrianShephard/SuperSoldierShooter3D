@@ -25,7 +25,7 @@ public class PlayerHealth : MonoBehaviour
             CurrentHealth = 0f;
             IsDead = true;
             Time.timeScale = 1f;
-            Invoke(nameof(RestartScene), RestartDelay);
+            FindFirstObjectByType<GameEndUI>()?.ShowDefeat();
         }
     }
     private void RestartScene()

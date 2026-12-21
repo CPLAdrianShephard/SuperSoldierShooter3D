@@ -52,5 +52,13 @@ public class Health : MonoBehaviour
     private void Die()
     {
         gameObject.SetActive(false);
+        OnDied?.Invoke(this);
+        gameObject.SetActive(false);
+    }
+    public System.Action<Health> OnDied;
+    public void ApplyWaveScaling(float healthMultiplier)
+    {
+        MaxHealth *= healthMultiplier;
+        CurrentHealth = MaxHealth;
     }
 }

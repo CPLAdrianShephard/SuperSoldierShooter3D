@@ -46,6 +46,7 @@ public class EnemyProjectile : MonoBehaviour
     }
     private void OnCollisionEnter(Collision collision)
     {
+
         if (IsReleased)
         {
             return;
@@ -55,15 +56,13 @@ public class EnemyProjectile : MonoBehaviour
         {
             return;
         }
-
-        if (collision.collider.TryGetComponent(out PlayerHealth playerHealth))
+        PlayerHealth playerHealth = collision.collider.GetComponentInParent<PlayerHealth>();
+        if (playerHealth != null)
         {
             playerHealth.TakeDamage(Damage);
         }
-
         ReturnToPool();
     }
-
     private void ReturnToPool()
     {
         if (IsReleased)
