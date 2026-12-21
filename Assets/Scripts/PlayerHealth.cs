@@ -5,9 +5,11 @@ public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] private float MaxHealth = 100f;
     [SerializeField] private float RestartDelay = 1.0f;
-    private float CurrentHealth;
+    public float CurrentHealth { get; private set; }
+    public float MaxHealthValue => MaxHealth;
     private bool IsDead;
     private void Awake()
+
     {
         CurrentHealth = MaxHealth;
     }
@@ -30,4 +32,5 @@ public class PlayerHealth : MonoBehaviour
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
+
 }

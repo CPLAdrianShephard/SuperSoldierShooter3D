@@ -20,6 +20,9 @@ public class SuperSoldierAbilities : MonoBehaviour
     private float CloakEnergy;
     private bool IsBulletTimeActive;
     private float BaseFixedDeltaTime;
+    public float BulletTimeNormalized => MaxBulletTimeEnergy > 0f ? BulletTimeEnergy / MaxBulletTimeEnergy : 0f;
+    public float CloakNormalized => MaxCloakEnergy > 0f ? CloakEnergy / MaxCloakEnergy : 0f;
+    public bool IsBulletTimeEnabled => IsBulletTimeActive;
     private void Awake()
     {
         BulletTimeEnergy = MaxBulletTimeEnergy;

@@ -9,6 +9,7 @@ public class GrenadeThrower : MonoBehaviour
     [SerializeField] private float ThrowForce = 16f;
     [SerializeField] private int GrenadeCount = 3;
     private ObjectPool<GrenadeProjectile> GrenadePool;
+    public int RemainingGrenades => GrenadeCount;
     private void Awake()
     {
         GrenadePool = new ObjectPool<GrenadeProjectile>(

@@ -30,6 +30,11 @@ public class HitscanWeapon : MonoBehaviour
     private float NextFireTime;
     private bool IsReloading;
     private float RecoilOffset;
+    public string CurrentWeaponName => WeaponName;
+    public int CurrentAmmoCount => CurrentAmmo;
+    public int MaxAmmoCount => MagazineSize;
+    public bool IsReloadingState => IsReloading;
+    public float HitMarkerTimer { get; private set; }
     private void Awake()
     {
         CurrentAmmo = MagazineSize;
@@ -65,6 +70,10 @@ public class HitscanWeapon : MonoBehaviour
             }
 
             Shoot();
+        }
+        if (HitMarkerTimer > 0f)
+        {
+            HitMarkerTimer -= Time.unscaledDeltaTime;
         }
     }
     private void Shoot()
@@ -102,6 +111,8 @@ public class HitscanWeapon : MonoBehaviour
         if (hitAnyEnemy)
         {
             PlayVariedSound(HitClip, 0.98f, 1.15f);
+            Debug.Log("HitMarker triggered!");
+            HitMarkerTimer = 0.14f;
         }
 
         RecoilOffset = Mathf.Min(RecoilOffset + 0.08f, 0.25f);

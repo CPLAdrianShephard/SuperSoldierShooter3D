@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class WeaponSwitcher : MonoBehaviour
 {
-    [SerializeField] private GameObject[] Weapons;
+    [SerializeField] public GameObject[] Weapons;
     private int CurrentIndex;
     private void Start()
     {
