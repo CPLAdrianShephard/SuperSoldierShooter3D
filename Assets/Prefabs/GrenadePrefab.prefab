@@ -100,7 +100,7 @@ SphereCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7410924626887484569}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 47690ca4ec4d6e6439c0ce2b37271fb0, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -154,9 +154,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrenadeProjectile
   FuseTime: 2
-  ExplosionRadius: 6
-  ExplosionDamage: 90
+  ExplosionRadius: 10
+  ExplosionDamage: 200
   DamageMask:
     serializedVersion: 2
     m_Bits: 128
-  ExplosionEffect: {fileID: 0}
+  ExplosionVfxPrefab: {fileID: 1301330479150104136, guid: c20d8e1689de08d44a93e6d8c09de57d, type: 3}
+  ExplosionLight: {fileID: 0}
+  ExplosionClip: {fileID: 8300000, guid: 84a86d395ade19f468f493321ca82eeb, type: 3}
+  ExplosionVolume: 100

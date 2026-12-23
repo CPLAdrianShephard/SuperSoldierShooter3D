@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -27,6 +26,10 @@ public class HitscanWeapon : MonoBehaviour
     [SerializeField] private AudioClip HitClip;
     [SerializeField] private ParticleSystem MuzzleFlash;
     [SerializeField] private ParticleSystem ImpactSparks;
+    [SerializeField] private BulletTracer TracerPrefab;
+    [SerializeField] private Light MuzzleLight;
+    [SerializeField] private AudioClip ReloadClip;
+    private Coroutine MuzzleLightRoutine;
     private int CurrentAmmo;
     private float NextFireTime;
     private bool IsReloading;
@@ -47,12 +50,14 @@ public class HitscanWeapon : MonoBehaviour
     private void Update()
     {
         RecoverRecoil();
-
+        if (HitMarkerTimer > 0f)
+        {
+            HitMarkerTimer -= Time.unscaledDeltaTime;
+        }
         if (IsReloading || Mouse.current == null || Keyboard.current == null)
         {
             return;
         }
-
         if (Keyboard.current.rKey.wasPressedThisFrame && CurrentAmmo < MagazineSize)
         {
             StartCoroutine(ReloadRoutine());
@@ -61,7 +66,6 @@ public class HitscanWeapon : MonoBehaviour
         bool wantsToShoot = Mode == WeaponMode.AssaultRifle
             ? Mouse.current.leftButton.isPressed
             : Mouse.current.leftButton.wasPressedThisFrame;
-
         if (wantsToShoot && Time.time >= NextFireTime)
         {
             if (CurrentAmmo <= 0)
@@ -69,12 +73,7 @@ public class HitscanWeapon : MonoBehaviour
                 StartCoroutine(ReloadRoutine());
                 return;
             }
-
             Shoot();
-        }
-        if (HitMarkerTimer > 0f)
-        {
-            HitMarkerTimer -= Time.unscaledDeltaTime;
         }
     }
     private void Shoot()
@@ -84,28 +83,42 @@ public class HitscanWeapon : MonoBehaviour
 
         if (MuzzleFlash != null)
         {
+            if (MuzzleLightRoutine != null)
+            {
+                StopCoroutine(MuzzleLightRoutine);
+            }
+            MuzzleLightRoutine = StartCoroutine(FlashMuzzleLight());
             MuzzleFlash.Play();
         }
-
+       
         PlayVariedSound(ShotClip, 0.92f, 1.08f);
         bool hitAnyEnemy = false;
+        Vector3 origin = PlayerCamera != null ? PlayerCamera.transform.position : transform.position;
+        Vector3 forward = PlayerCamera != null ? PlayerCamera.transform.forward : transform.forward;
         for (int i = 0; i < Pellets; i++)
         {
-            Vector3 direction = GetSpreadDirection(PlayerCamera.transform.forward, SpreadAngle);
-            Ray ray = new Ray(PlayerCamera.transform.position, direction);
+            Vector3 direction = GetSpreadDirection(forward, SpreadAngle);
+            Ray ray = new Ray(origin, direction);
             if (Physics.Raycast(ray, out RaycastHit hit, Range, HitMask))
             {
+                SpawnTracer(hit.point);
+
                 if (ImpactSparks != null)
                 {
                     ParticleSystem sparks = Instantiate(ImpactSparks, hit.point, Quaternion.LookRotation(hit.normal));
                     Destroy(sparks.gameObject, 1.5f);
                 }
-                if (hit.collider.TryGetComponent(out Health health))
+                Health health = hit.collider.GetComponentInParent<Health>();
+                if (health != null)
                 {
                     float distanceFactor = Mathf.Clamp01(1.2f - (hit.distance / Range) * 0.5f);
                     health.TakeDamage(Damage * distanceFactor, hit.point, direction);
                     hitAnyEnemy = true;
                 }
+            }
+            else
+            {
+                SpawnTracer(ray.origin + ray.direction * Range);
             }
         }
 
@@ -138,6 +151,7 @@ public class HitscanWeapon : MonoBehaviour
     private System.Collections.IEnumerator ReloadRoutine()
     {
         IsReloading = true;
+        PlayVariedSound(ReloadClip, 0.96f, 1.04f);
         yield return new WaitForSeconds(ReloadTime);
         CurrentAmmo = MagazineSize;
         IsReloading = false;
@@ -150,5 +164,20 @@ public class HitscanWeapon : MonoBehaviour
         }
         AudioSourceComponent.pitch = Random.Range(minPitch, maxPitch);
         AudioSourceComponent.PlayOneShot(clip);
+    }
+    private void SpawnTracer(Vector3 hitPoint)
+    {
+        if (TracerPrefab == null || MuzzlePoint == null)
+        {
+            return;
+        }
+        BulletTracer tracer = Instantiate(TracerPrefab);
+        tracer.Show(MuzzlePoint.position, hitPoint);
+    }
+    private System.Collections.IEnumerator FlashMuzzleLight()
+    {
+        MuzzleLight.enabled = true;
+        yield return new WaitForSecondsRealtime(0.045f);
+        MuzzleLight.enabled = false;
     }
 }

@@ -5,14 +5,16 @@ using UnityEngine;
 public class BulletTracer : MonoBehaviour
 {
     [SerializeField] private float Duration = 0.06f;
-    [SerializeField] private float StartWidth = 0.04f;
-    [SerializeField] private float EndWidth = 0.005f;
+    [SerializeField] private float StartWidth = 0.045f;
+    [SerializeField] private float EndWidth = 0.004f;
+
     private LineRenderer Line;
     private Coroutine ActiveRoutine;
     private void Awake()
     {
         Line = GetComponent<LineRenderer>();
         Line.positionCount = 2;
+        Line.useWorldSpace = true;
         Line.startWidth = StartWidth;
         Line.endWidth = EndWidth;
         Line.enabled = false;
@@ -42,5 +44,6 @@ public class BulletTracer : MonoBehaviour
         }
         Line.enabled = false;
         ActiveRoutine = null;
+        Destroy(gameObject);
     }
 }
